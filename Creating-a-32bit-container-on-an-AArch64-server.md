@@ -1,7 +1,7 @@
 This is a list of the problems (and solutions to most of them) I had
 when trying to set up a 32bits container on a fast AArch64 server for 32bits ARM development.
 
-# LXC vs `systemd-nspawn`
+## LXC vs `systemd-nspawn`
 
 I used `systemd-nspawn` when setting up a 32bits (i686) container on a x64 host.
 It was convenient on x64 since it supports a `--personality` option which can be used to set the `uname -m` to
@@ -16,7 +16,7 @@ problems yet.
 The alternative I've tried is `lxc`, which seems to work much better on AArch64. It also comes with templates
 for many distros making it easier to setup a cantainer for a different distro.
 
-# LXC init
+## LXC init
 
 `lxc` doesn't seem to have a builtin option for setting `uname -m`
 and the standard way to do that seems to be replacing the `init` in the container.
@@ -32,7 +32,7 @@ exec linux32 /sbin/init
 
 and change `lxc.init_cmd` in the LXC config file to the path of the script.
 
-# LXC network
+## LXC network
 
 Since I'm not really interested in isolating the network in the container I set `lxc.network.type` to `none`,
 which makes the container using the same network as the host.
@@ -44,7 +44,7 @@ read-only way.
 This is controlled by the `NET_ADMIN` capability so adding `net_admin` to `lxc.cap.drop` in the
 LXC solves this issue.
 
-# LXC autostart
+## LXC autostart
 
 There seem to be multiple way to achieve this. The method I used is to use `lxc-autostart`.
 This is a service (`lxc-auto.service`) that automatically (re?)start containers marked as `lxc.start.auto = 1`.
@@ -65,14 +65,14 @@ lxc.init_cmd = /sbin/init-32
 lxc.cap.drop = setfcap sys_nice sys_pacct sys_rawio net_admin
 ```
 
-# 32bits ELF
+## 32bits ELF
 
 Certain kernels (noticeably the one ships with GigaByte `MP30-AR0` and
 the stock ArchLinux ARM `linux-aarch64` kernel) do not support 32bits ELF file.
 This is controlled by the kernel option `CONFIG_COMPAT`
 which requires either `CONFIG_EXPERT` or 4k page size (more on this later).
 
-# Page size, min mmap address
+## Page size, min mmap address
 
 The default (only?) page size on ARM (32bits) is 4k and some programs/binaries assumes this.
 In particular, the dynamic loader / kernel refuses to load any executable who's segment alignments
@@ -85,7 +85,7 @@ When setting the the page size, also make sure to decrease the minimum allowed m
 as the page size. Otherwise, non-privilege process will not be able to map executables compiled with a low
 load address and can cause SegFault at `exec` time. (`errno` is permission denied).
 
-# Deprecated instructions
+## Deprecated instructions
 
 Some armv6 instructions are not supported by the hardware anymore
 and the kernel emulation for those instructions needs to be turned on in order to run those applications.
@@ -96,7 +96,7 @@ under `CONFIG_ARMV8_DEPRECATION`.
 Ref [this question on ARM community](https://community.arm.com/message/38647).
 Thanks to `wookey` from the linarno IRC for providing the options to enable instruction emulation and 32bits ELF support.
 
-# LLVM Codegen error (exact problem unknown)
+## LLVM Codegen error (exact problem unknown)
 
 Ref [archlinux arm post](https://archlinuxarm.org/forum/viewtopic.php?f=65&t=10829).
 Somehow the stock `linux-aarch64` kernel causes LLVM to emit the wrong instruction for a certain relocation
