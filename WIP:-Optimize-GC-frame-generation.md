@@ -90,3 +90,89 @@ register allocation.
     (Store of known old value or to known young value doesn't need a wb)
 
 6. Lower GC safepoint and state transition (TODO)
+
+## Steps
+
+1. Collect a list of jlcall frames
+
+    Iterate the entry block before `ptlsStates`, looking for calls of
+    `julia.jlcall_frame_decl` intrinsic.
+
+2. Collect a list of root slots
+
+    Iterate the entry block before `ptlsStates`, looking for calls of
+    `julia.gcroot_decl` intrinsic.
+
+3. Collect a list of SSA roots
+
+    These are the SSA values that are stored to GC roots and jlcall frames.
+    Follow `phi` nodes with at least one SSA roots as input.
+
+4. Collect a list of known rooted values
+
+    These are the SSA values marked with `julia.gc_noroot(%jl_value_t*)`,
+    function arguments. Mark any load from these values with `jltbaa_immut`
+    too recursively.
+
+5. Remove known rooted values from SSA root list
+
+    Including the list collected above and constants.
+
+6. Collect a list of safepoints
+
+    Iterate all basic blocks and instructions. Collect a list of call
+    instructions except the ones that are marked as non-safepoint.
+
+7. Collect a list of stack slots related to SSA roots
+
+    These are single pointer `alloca`s which have at least one load or store
+    of SSA roots as well as all the load and stores of SSA roots on this slot.
+    (This needs to be done before removing jlcall roots)
+
+8. Collect `enter`-`leave` pairs
+
+    Create a map between `enter` and `leave`. Do constant propagation on
+    `enter` to figure out the normal branch and the error branch (if possible).
+    Allocate exception frames.
+
+9. Collect the live interval (set of safepoints) of SSA roots
+
+    Follow `gep` and `bitcast`. Do not follow `phi` nodes and do not merge
+    the live interval of `phi` nodes input and output.
+
+10. Collect the live interval (set of safepoints) of `jlcall` slots
+
+    Scan in the reverse order `jlcall` frames are declared.
+
+    For ones with only one store, if the store value is an unhandled SSA root,
+    assign the root to this slot and remove it from the SSA root list.
+    The lifetime of the slot is the lifetime of the SSA root plus the lifetime
+    of the slot (from store to `jlcall`).
+
+    If the single store is a known rooted value, move the store to right before
+    the use and the lifetime is only the `jlcall`.
+
+    If the single store is assigned to a different `jlcall` frame,
+    remove the lifetime of the SSA value from the lifetime of the slot
+    and move the store to the new beginning of the lifetime.
+    Extend the "rooted lifetime" of the SSA value with the lifetime of
+    the slot so that other slots don't need to root it in this interval.
+    We need to be careful that the move of the store is valid.
+    It cannot be moved across the creation of the SSA value and
+    maybe not `returntwice` functions either.
+
+    Otherwise use the lifetime of the store.
+
+11. Place `jlcall` frames
+
+    Scan in the reverse order `jlcall` frames are declared.
+
+    If any values in the `jlcall` frame exists (and live) in frames that
+    are already positioned try to see if we can match any of them and merge
+    the stores.
+
+    Otherwise, find a best fit hole in the existing frame to place the current
+    one (Possibly extend the frame size).
+
+    When placing the jlcall frame, we need to check all existing frames
+    with overlapping lifetime. (How to make this `O(n)`?)
