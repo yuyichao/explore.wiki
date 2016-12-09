@@ -96,9 +96,10 @@ under `CONFIG_ARMV8_DEPRECATION`.
 Ref [this question on ARM community](https://community.arm.com/message/38647).
 Thanks to `wookey` from the linarno IRC for providing the options to enable instruction emulation and 32bits ELF support.
 
-## LLVM Codegen error (exact problem unknown)
+## LLVM Codegen error
 
-Ref [archlinux arm post](https://archlinuxarm.org/forum/viewtopic.php?f=65&t=10829).
-Somehow the stock `linux-aarch64` kernel causes LLVM to emit the wrong instruction for a certain relocation
-(could be (likely?) llvm (relocation?) bug triggered by the `mmap` pattern on the stock kernel).
-This problem is not related to 32bits container and I haven't yet figured out what's the cause of this.
+LLVM handles one of the relocation incorrectly in the JIT causing segfault
+for certain 64bit immediates. This seems to be triggered only by some kernel
+configurations (likely due to the address ranges the kernel loads libraries into).
+
+Should be fixed in LLVM 4.0 by https://reviews.llvm.org/D27609
