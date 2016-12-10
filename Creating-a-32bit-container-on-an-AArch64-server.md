@@ -99,7 +99,8 @@ Thanks to `wookey` from the linarno IRC for providing the options to enable inst
 ## LLVM Codegen error
 
 LLVM handles one of the relocation incorrectly in the JIT causing segfault
-for certain 64bit immediates. This seems to be triggered only by some kernel
-configurations (likely due to the address ranges the kernel loads libraries into).
+for certain 64bit immediates. The kernel option `CONFIG_ARM64_VA_BITS_48`
+triggers this by allowing executables to be loaded at a address with bits 43
+to 47 set.
 
 Should be fixed in LLVM 4.0 by https://reviews.llvm.org/D27609
