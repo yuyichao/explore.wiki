@@ -79,8 +79,48 @@ server {
 }
 ```
 
+Replace `<ip>` and `<domainname>` with actual values.
+
 # Setup HTTPS
 
 1. Install `certbot` and `certbot-nginx`
 
-2. Run `certbot --nginx`
+2. Run `certbot --nginx`.
+
+3. Update certificates automatically
+
+    1. Create `/etc/systemd/system/certbot.service`
+
+        ```
+        [Unit]
+        Description=Let's Encrypt renewal
+
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/bin/certbot renew --quiet --agree-tos
+        ExecStartPost=/bin/systemctl reload nginx.service
+        ```
+
+    2. Create `/etc/systemd/system/certbot.timer`
+
+        ```
+        [Unit]
+        Description=Daily renewal of Let's Encrypt's certificates
+
+        [Timer]
+        OnCalendar=daily
+        RandomizedDelaySec=1day
+        Persistent=true
+
+        [Install]
+        WantedBy=timers.target
+        ```
+
+    3. Enable and start `certbot.timer`
+
+# Troubleshooting
+
+1. CSS not loading.
+
+    * Check if the directory for `/media` is set correctly in `nginx.conf`
+    * Clear `/tmp/seahub_cache` (Especially if seahub was reinstalled).
