@@ -26,7 +26,13 @@
 
     Answer all the questions. Most of the settings can be left as default.
 
-7. For using HTTPS, update the `SERVICE_URL` in `conf/ccnet.conf` and add `FILE_SERVER_ROOT = 'https://example.com/seafhttp'` to `conf/seahub_settings.py` (replace `example.com` with the actual domain name)
+7. Configure seafile
+
+    1. For using HTTPS, update the `SERVICE_URL` in `conf/ccnet.conf` and add `FILE_SERVER_ROOT = 'https://example.com/seafhttp'` to `conf/seahub_settings.py` (replace `example.com` with the actual domain name)
+
+    2. Set timezone and site name in `conf/seahub_settings.py`.
+
+        Corresponding variable names are `SITE_TITLE` and `TIME_ZONE`.
 
 8. Start and enable the systemd unit, e.g. `systemctl start seafile-server@example.com` and `systemctl enable seafile-server@example.com`
 
