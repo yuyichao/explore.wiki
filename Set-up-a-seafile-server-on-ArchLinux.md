@@ -87,6 +87,8 @@ server {
 
 Replace `<ip>` and `<domainname>` with actual values.
 
+Note that this config file does not use HTTPS. It'll be done automatically by certbot.
+
 # Setup HTTPS
 
 1. Install `certbot` and `certbot-nginx`
