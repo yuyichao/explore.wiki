@@ -33,6 +33,7 @@
 |        cyclone|       0x67| ???|       |                               |
 |        typhoon|       0x67| 072|       |                               |
 |        twister|       0x67| ???|       |                               |
+|      hurricane|       0x67| ???|       |                               |
 |   **(armv8l)**|           |    |       |                               |
 |          *ARM*|           |    |       |                               |
 |     cortex-a32|       0x41| d01|       |                               |
