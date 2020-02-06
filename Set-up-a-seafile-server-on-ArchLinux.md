@@ -1,6 +1,6 @@
 # Setup Seafile
 
-1. Install the `seafile-server` package. The package is available on AUR and also in the ArchlinuxCN repo. As of writing, the latest version is 6.0.9.
+1. Install the `seahub` package. The package is available in the ArchlinuxCN repo. As of writing, the latest version is 7.1.1.
 
 2. Create `seafile` user
 
