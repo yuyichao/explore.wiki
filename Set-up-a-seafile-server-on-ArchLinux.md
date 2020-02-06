@@ -8,6 +8,8 @@
     useradd -m -r -d /srv/seafile -s /usr/bin/nologin seafile
     ```
 
+    One might also want to manually clean up the new home directory for the `seafile` user and set a permission on it so that it can be read by other user. This is mainly for convinience when setting up the server.
+
 3. Create the base directory in `/srv/seafile`, e.g. `/srv/seafile/example.com`.
 
     Switch to it and switch to the `seafile` user.
