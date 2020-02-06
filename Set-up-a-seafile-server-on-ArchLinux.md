@@ -28,6 +28,16 @@
 
         Corresponding variable names are `SITE_TITLE` and `TIME_ZONE`.
 
+    3. Enable WebDAV by adding `conf/seafdav.conf`
+
+        ```
+        [WEBDAV]
+        enabled = true
+        port = 8083 # This is the port that'll be used in nginx config
+        fastcgi = false # This may not matter anymore in 7.1
+        share_name = /seafdav # This can be customized
+        ```
+
 7. Start and enable the systemd unit, e.g. `systemctl start seafile-server@example.com` and `systemctl enable seafile-server@example.com`
 
 8. Create admin user by running `seafile-admin create-admin`
