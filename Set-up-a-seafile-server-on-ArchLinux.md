@@ -136,3 +136,5 @@ Note that this config file does not use HTTPS. It'll be done automatically by ce
 
     * Check if the directory for `/media` is set correctly in `nginx.conf`
     * Clear `/tmp/seahub_cache` (Especially if seahub was reinstalled).
+
+2. I still haven't figured out how to get all the logs at the same place. If the server errors, it can be helpful to find all the `.log` file in the server directory. Some of the log files (that are not in `logs/`) may contain the actual error message from python.
