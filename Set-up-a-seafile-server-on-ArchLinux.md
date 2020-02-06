@@ -12,21 +12,15 @@
 
     Switch to it and switch to the `seafile` user.
 
-4. Set seahub version e.g. `SEAFILE_SERVER_VERSION=6.0.9` (This variable is only for used with the download command below)
+4. Copy `/usr/share/seafile-server/` to `/srv/seafile/example.com`.
 
-5. Download and extract seahub
+    Copying is necessary since seafile use the real path of the file to locate the database and it also writes to this direction during setup.
 
-    ```bash
-    wget -P seafile-server https://github.com/haiwen/seahub/archive/v$SEAFILE_SERVER_VERSION-server.tar.gz
-    tar -xz -C seafile-server -f seafile-server/v$SEAFILE_SERVER_VERSION-server.tar.gz
-    mv seafile-server/seahub-$SEAFILE_SERVER_VERSION-server seafile-server/seahub
-    ```
-
-6. Run `seafile-admin setup` in the domain directory
+5. Run `seafile-admin setup` in the domain directory
 
     Answer all the questions. Most of the settings can be left as default.
 
-7. Configure seafile
+6. Configure seafile
 
     1. For using HTTPS, update the `SERVICE_URL` in `conf/ccnet.conf` and add `FILE_SERVER_ROOT = 'https://example.com/seafhttp'` to `conf/seahub_settings.py` (replace `example.com` with the actual domain name)
 
@@ -34,9 +28,9 @@
 
         Corresponding variable names are `SITE_TITLE` and `TIME_ZONE`.
 
-8. Start and enable the systemd unit, e.g. `systemctl start seafile-server@example.com` and `systemctl enable seafile-server@example.com`
+7. Start and enable the systemd unit, e.g. `systemctl start seafile-server@example.com` and `systemctl enable seafile-server@example.com`
 
-9. Create admin user by running `seafile-admin create-admin`
+8. Create admin user by running `seafile-admin create-admin`
 
 # Configure nginx
 
