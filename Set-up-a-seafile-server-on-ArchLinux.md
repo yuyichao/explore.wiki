@@ -16,11 +16,15 @@
 
 4. Copy `/usr/share/seafile-server/` to `/srv/seafile/example.com`.
 
-    Copying is necessary since seafile use the real path of the file to locate the database and it also writes to this direction during setup.
+    `sudo -u seafile cp -r /usr/share/seafile-server /srv/seafile/example.com`
+
+    Copying (and to let `seafile` own the new copy) is necessary since seafile use the real path of the file to locate the database and it also writes to this direction during setup.
 
 5. Run `seafile-admin setup` in the domain directory
 
     Answer all the questions. Most of the settings can be left as default.
+
+    Note that as of `7.1`, the `seafile-admin` shipped by default isn't working. The one in archlinuxcn is patched to make it behave as close to the `setup-seafile.sh` script as possible.
 
 6. Configure seafile
 
@@ -140,3 +144,5 @@ Note that this config file does not use HTTPS. It'll be done automatically by ce
     * Clear `/tmp/seahub_cache` (Especially if seahub was reinstalled).
 
 2. I still haven't figured out how to get all the logs at the same place. If the server errors, it can be helpful to find all the `.log` file in the server directory. Some of the log files (that are not in `logs/`) may contain the actual error message from python.
+
+3. If `create-admin` throws an error about account not exist, it is potentially caused by the database not initialized for ccnet. This is the main fix for `seafile-admin`. One can check the `ccnet` log to verify if this is the error.
