@@ -43,6 +43,7 @@
         enabled = true
         port = 8083 # This is the port that'll be used in nginx config
         fastcgi = false # This may not matter anymore in 7.1
+        host = 127.0.0.1 # Assuming this is behind a proxy like nginx
         share_name = /seafdav # This can be customized
         ```
 
