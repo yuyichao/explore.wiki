@@ -2,6 +2,8 @@
 
 1. Install the `seahub` package. The package is available in the ArchlinuxCN repo. As of writing, the latest version is 7.1.1.
 
+    If you want to use the WebDAV function, also install the `python-seafdav` package.
+
 2. Create `seafile` user
 
     ```bash
@@ -92,7 +94,25 @@ server {
     location /media {
         root /srv/seafile/<domainname>/seafile-server/seahub;
     }
-}
+    location /seafdav {
+        proxy_pass          http://127.0.0.1:8083;
+        proxy_set_header    Host $host;
+        proxy_set_header    X-Real-IP $remote_addr;
+        proxy_set_header    X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header    X-Forwarded-Host $server_name;
+
+        client_max_body_size 0;
+        proxy_connect_timeout  36000s;
+        proxy_read_timeout  36000s;
+        proxy_send_timeout  36000s;
+        send_timeout  36000s;
+
+        # This option is only available for Nginx >= 1.8.0. See more details below.
+        proxy_request_buffering off;
+
+        access_log      /var/log/nginx/seafdav.access.log;
+        error_log       /var/log/nginx/seafdav.error.log;
+    }}
 ```
 
 Replace `<ip>` and `<domainname>` with actual values.
