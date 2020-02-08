@@ -3,6 +3,8 @@
 1. Install the `seahub` package. The package is available in the ArchlinuxCN repo. As of writing, the latest version is 7.1.1.
 
     If you want to use the WebDAV function, also install the `python-seafdav` package.
+    This has to be done before `/usr/share/seafile-server` is copied (see below).
+    Otherwise, do an upgrade after the package is installed.
 
 2. Create `seafile` user
 
@@ -156,6 +158,16 @@ Note that this config file does not use HTTPS. It'll be done automatically by ce
         ```
 
     3. Enable and start `certbot.timer`
+
+# Upgrade
+
+1. Stop the service.
+2. Backup and remove `/srv/seafile/example.com/seafile-server/`.
+3. Copy `/usr/share/seafile-server` over with.
+
+    `sudo -u seafile cp -r /usr/share/seafile-server /srv/seafile/example.com`
+
+4. Run the corresponding upgrade scripts in `/srv/seafile/example.com/seafile-server/upgrade` (including `minor_upgrade.sh`)
 
 # Troubleshooting
 
