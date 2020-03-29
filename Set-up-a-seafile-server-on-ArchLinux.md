@@ -20,7 +20,7 @@
 
 4. Copy `/usr/share/seafile-server/` to `/srv/seafile/example.com`.
 
-    `sudo -u seafile cp -r /usr/share/seafile-server /srv/seafile/example.com`
+    `sudo -u seafile cp -a /usr/share/seafile-server /srv/seafile/example.com`
 
     Copying (and to let `seafile` own the new copy) is necessary since seafile use the real path of the file to locate the database and it also writes to this direction during setup.
 
@@ -165,7 +165,7 @@ Note that this config file does not use HTTPS. It'll be done automatically by ce
 2. Backup and remove `/srv/seafile/example.com/seafile-server/`.
 3. Copy `/usr/share/seafile-server` over with.
 
-    `sudo -u seafile cp -r /usr/share/seafile-server /srv/seafile/example.com`
+    `sudo -u seafile cp -a /usr/share/seafile-server /srv/seafile/example.com`
 
 4. Run the corresponding upgrade scripts in `/srv/seafile/example.com/seafile-server/upgrade` (including `minor_upgrade.sh`)
 
