@@ -13,28 +13,26 @@ The `--personality` optional doesn't seem to work on AArch64 either.
 The problem could be related to some of the issues below but I haven't tested it again after fixing those
 problems yet.
 
-The alternative I've tried is `lxc`, which seems to work much better on AArch64. It also comes with templates
-for many distros making it easier to setup a cantainer for a different distro.
+The alternative I've tried is `lxc`, which seems to work much better on AArch64. It also comes with templates for many distros making it easier to setup a cantainer for a different distro.
+
+## LXC creation
+
+Local template is deprecated so the way to create a container is to use the download template.
+ArchLinux container for `amd64` (`x86_64`), `arm64` (`aarch64`) and `armhf` (`armv7h`) are [supported](https://images.linuxcontainers.org/).
+
+The command to use for an armv7 container is
+
+```
+lxc-create --name=<container_name> -t download -- --dist archlinux --release current --arch armhf
+```
 
 ## LXC init
 
-`lxc` doesn't seem to have a builtin option for setting `uname -m`
-and the standard way to do that seems to be replacing the `init` in the container.
-
-The init command can be configured using the `lxc.init_cmd` option
-so a simple solution to set `uname -m` is to create an executable script
-(`/sbin/init-32` for example) with the content
-
-```sh
-#!/bin/bash
-exec linux32 /sbin/init
-```
-
-and change `lxc.init_cmd` in the LXC config file to the path of the script.
+Old version of `lxc` requires manually setting the arch by changing the `init` in the container. As of version 4, this does not seem to be a problem anymore and the ELF arch is set correctly by default.
 
 ## LXC network
 
-Since I'm not really interested in isolating the network in the container I set `lxc.network.type` to `none`,
+Since I'm not really interested in isolating the network in the container I set `lxc.net.0.type` to `none`,
 which makes the container using the same network as the host.
 (This can probably cause security issues for other use case.)
 
@@ -54,14 +52,27 @@ the container is started automatically at host boot time.
 An example config file for a 32bits archlinux container
 
 ```
-lxc.network.type = none
-lxc.rootfs = /var/lib/lxc/arch32/rootfs
-lxc.rootfs.backend = dir
-lxc.utsname = arch32
-lxc.arch = armv7h
-lxc.include = /usr/share/lxc/config/archlinux.common.conf
+# Template used to create this container: /usr/share/lxc/templates/lxc-download
+# Parameters passed to the template: --dist archlinux --release current --arch armhf
+# Template script checksum (SHA-1): 9893b2e0dba7be0d74cf38537bebe0af939c269c
+# For additional config options, please look at lxc.container.conf(5)
+
+# Uncomment the following line to support nesting containers:
+#lxc.include = /usr/share/lxc/config/nesting.conf
+# (Be aware this has security implications)
+
+# Distribution configuration
+lxc.include = /usr/share/lxc/config/common.conf
+lxc.arch = armv7l
+
+# Container specific configuration
+lxc.rootfs.path = dir:/var/lib/lxc/arch32/rootfs
+lxc.uts.name = arch32
+
+# Network configuration
+lxc.net.0.type = none
+
 lxc.start.auto = 1
-lxc.init_cmd = /sbin/init-32
 lxc.cap.drop = setfcap sys_nice sys_pacct sys_rawio net_admin
 ```
 
@@ -95,12 +106,3 @@ under `CONFIG_ARMV8_DEPRECATION`.
 
 Ref [this question on ARM community](https://community.arm.com/message/38647).
 Thanks to `wookey` from the linarno IRC for providing the options to enable instruction emulation and 32bits ELF support.
-
-## LLVM Codegen error
-
-LLVM handles one of the relocation incorrectly in the JIT causing segfault
-for certain 64bit immediates. The kernel option `CONFIG_ARM64_VA_BITS_48`
-triggers this by allowing executables to be loaded at a address with bits 43
-to 47 set.
-
-Should be fixed in LLVM 4.0 by https://reviews.llvm.org/D27609
