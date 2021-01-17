@@ -106,3 +106,23 @@ under `CONFIG_ARMV8_DEPRECATION`.
 
 Ref [this question on ARM community](https://community.arm.com/message/38647).
 Thanks to `wookey` from the linarno IRC for providing the options to enable instruction emulation and 32bits ELF support.
+
+# Some other notes
+
+These are not necessarily related to creating a 32bit container on an aarch64 machine but are some issues I had when using LXC in general.
+
+## `lxc.service`
+
+On Ubuntu `lxc-auto` doesn't seem to exist but `lxc.server` does which seems to cover the function of `lxc-auto`.
+
+## `schedtune` cgroup
+
+On Ubuntu 18.04 with the Quancomm kernel for the RB5 board and lxc 3.0.2, using schedtune cgroup causes an error when trying to start an lxc instance since the kernel does not like nested cgroup for schedtune which lxc wants to do (LXC creates an lxc sub group and a group for the container under that). The error code was printed as a memory allocation error which is quite confusing though the `dmesg` output was more reasonable: "Nested SchedTune boosting groups not allowed". Disabling the use of this cgroup globally in `/etc/lxc/lxc.conf` using `lxc.cgroup.use` key worksaround the problem.
+
+## AppArmor
+
+It causes some issues with logind etc in the container so I disabled it on the RB5 board. To be fair, some services in the host also failed so it might not be a apparmor problem rather bad config from thundercomm... I worked around this by disabling apparmor in the kernel command line.
+
+## Resolved
+
+When trying to create nested environment (e.g. when building a chroot package), `systemd-nspawn` by default (called by `makechrootpkg`) copied the static DNS config to the chroot which talks to resolved on `127.0.0.53`. On the RB5 board when using the `none` network, the resolved from the parent disabled the version in the lxc which somehow causes the chroot DNS resolving to fail (the listened port is visible from the container but somehow the chroot cannot use it...) Disabling the `DNSStubListener=no` in `/etc/systemd/resolved.conf` fixed this for me... (probably not the best solution).
