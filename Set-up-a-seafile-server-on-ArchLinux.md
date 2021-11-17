@@ -24,11 +24,9 @@
 
     Copying (and to let `seafile` own the new copy) is necessary since seafile use the real path of the file to locate the database and it also writes to this direction during setup.
 
-5. Run `seafile-admin setup` in the domain directory
+5. Run `seafile-server/setup-seafile.sh` in the domain directory
 
     Answer all the questions. Most of the settings can be left as default.
-
-    Note that as of `7.1`, the `seafile-admin` shipped by default isn't working. The one in archlinuxcn is patched to make it behave as close to the `setup-seafile.sh` script as possible.
 
 6. Configure seafile
 
@@ -51,7 +49,7 @@
 
 7. Start and enable the systemd unit, e.g. `systemctl start seafile-server@example.com` and `systemctl enable seafile-server@example.com`
 
-8. Create admin user by running `seafile-admin create-admin`
+8. Create admin user by running `seafile-server/reset-admin.sh`
 
 # Configure nginx
 
